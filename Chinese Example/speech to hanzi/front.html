@@ -4,7 +4,7 @@
     <button>说出来</button> &nbsp;&nbsp;&nbsp; 使用语音包<select></select>
   </p>
   <div>
-    <input autocomplete="off" size="40" onchange="localStorage.setItem('answer', this.value)">
+    <input autocomplete="off" size="40" oninput="localStorage.setItem('answer', this.value)">
   </div>
 </div>
 
@@ -14,18 +14,21 @@
   const inputEl = rootEl.querySelector('input')
   const text = rootEl.dataset.word
 
-  // Remove half the characters, but never more than 10
-  let removed = Math.min(Math.ceil(text.length / 2), 10)
   const textArr = Array.from(text)
+  const candidates = []
+  textArr.forEach((char, index) => {
+    if (!/[\p{P}\s]/u.test(char)) candidates.push(index)
+  })
 
-  while (removed > 0) {
-    const i = Math.floor(Math.random() * textArr.length)
-    // Don't remove punctuation characters
-    if (textArr[i].match(/[。！？,、]/)) continue
-    textArr.splice(i, 1)
-    removed--
+  // Pick without replacement so punctuation-only prompts also finish.
+  const count = Math.min(Math.ceil(textArr.length / 2), 10, candidates.length)
+  for (let i = 0; i < count; i++) {
+    const pick = Math.floor(Math.random() * candidates.length)
+    const [index] = candidates.splice(pick, 1)
+    textArr[index] = ''
   }
   inputEl.value = textArr.join('')
+  localStorage.removeItem('answer')
 }
 </script>
 <script src="../../flashcard-lib/speech.js"></script>
